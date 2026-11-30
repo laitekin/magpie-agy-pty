@@ -1,0 +1,11 @@
+{
+  "name": "magpie-agy-pty",
+  "version": "0.1.0",
+  "description": "magpie provider plugin: Gemini/Antigravity models served by the official agy CLI in its interactive mode, driven through a real PTY, with the caller's tools bridged over MCP",
+  "type": "module",
+  "main": "./index.mjs",
+  "private": true,
+  "scripts": { "test": "bun test" },
+  "dependencies": { "@xterm/headless": "5.5.0" },
+  "magpie": { "maxConcurrency": 4 }
+}
