@@ -17,28 +17,23 @@ magpie's Claude Code bridge (`internal/gateway/claude_subscription.go`,
 
 ## Install
 
-The repository is private, so `magpie plugin add github:…` can't fetch it:
-bun downloads a GitHub package as an unauthenticated tarball, which a
-private repository answers 404. Clone it with git (which can sign in, e.g.
-through `gh auth login`) and add the folder:
+```bash
+magpie plugin add github:laitekin/magpie-agy-pty
+magpie plugin login agy-pty
+```
+
+magpie has bun install it from GitHub with its dependency
+(`@xterm/headless`, the terminal the plugin reads agy's screen with).
+`magpie plugin update` brings it up to the repository's latest.
+
+From a checkout instead (to change the code): clone it, `bun install` in
+it, and add the folder; magpie loads a plugin added by path as it is, and
+a change is loaded once the plugin is turned off and on again.
 
 ```bash
 git clone https://github.com/laitekin/magpie-agy-pty.git ~/magpie-agy-pty
 cd ~/magpie-agy-pty && bun install
 magpie plugin add ~/magpie-agy-pty
-magpie plugin login agy-pty
-```
-
-magpie loads a plugin added by path from the folder as it is (no install
-step), so `bun install` there first: it brings `@xterm/headless`, the
-terminal the plugin reads agy's screen with.
-
-To update: `git pull` in the folder, then reload the plugin (or restart
-magpie):
-
-```bash
-cd ~/magpie-agy-pty && git pull && bun install
-magpie plugin off magpie-agy-pty && magpie plugin on magpie-agy-pty
 ```
 
 Each machine also needs the official `agy` (default `~/.local/bin/agy`,
