@@ -12,6 +12,8 @@ const token = (n) => Buffer.from(JSON.stringify({ token: { access_token: "a" + n
 
 // a stand-in for `agy acp --login`: prints Google's link, reads a code, and
 // with "good" writes the token where agy does, as agy run over SSH does
+// a new executable's first run can take seconds on macOS (its check of a
+// new file), so the tests that start it leave the login's wait room
 const fake = path.join(tmp, "fake-agy")
 beforeAll(() => {
   fs.writeFileSync(
@@ -37,27 +39,27 @@ afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }))
 test("agy's sign-in gives its link and keeps the token in the account's HOME", async () => {
   const home = path.join(tmp, "h1")
   fs.mkdirSync(home, { recursive: true })
-  const login = await acc.startLogin(home, "", { bin: fake, startMs: 5000 })
+  const login = await acc.startLogin(home, "", { bin: fake, startMs: 15_000 })
   expect(login.url).toStartWith("https://accounts.google.com/o/oauth2/v2/auth?")
   expect(await login.finish("good")).toEqual({ ok: true })
   expect(fs.existsSync(acc.tokenFile(home))).toBe(true)
-})
+}, 30_000)
 
 test("a code Google turns away says so", async () => {
   const home = path.join(tmp, "h2")
   fs.mkdirSync(home, { recursive: true })
-  const login = await acc.startLogin(home, "", { bin: fake, startMs: 5000 })
+  const login = await acc.startLogin(home, "", { bin: fake, startMs: 15_000 })
   const r = await login.finish("bad")
   expect(r.error).toContain("turned the code away")
   expect((await login.finish("good")).error).toContain("over")
-})
+}, 30_000)
 
 test("an agy without acp --login is told apart", async () => {
   const other = path.join(tmp, "old-agy")
   fs.writeFileSync(other, "#!/bin/sh\necho 'Usage: agy [flags]'\nexit 2\n", { mode: 0o755 })
-  const r = await acc.startLogin(path.join(tmp, "h3"), "", { bin: other, startMs: 5000 })
+  const r = await acc.startLogin(path.join(tmp, "h3"), "", { bin: other, startMs: 15_000 })
   expect(r.error).toContain("acp --login")
-})
+}, 30_000)
 
 test("a renewed token goes back to the account, unless the account changed", () => {
   const id = "a".repeat(24)
