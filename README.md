@@ -17,6 +17,17 @@ magpie's Claude Code bridge (`internal/gateway/claude_subscription.go`,
 
 ## Install
 
+Without GitHub or npm (a package with its dependency, served from
+magpie.latekin.cloud): downloads to `~/magpie-agy-pty` (or the folder
+given), adds it to magpie, or reloads it when it is there already. Run it
+again to update.
+
+```bash
+curl -fsSL https://magpie.latekin.cloud/dl/install.sh | sh
+```
+
+From GitHub:
+
 ```bash
 magpie plugin add github:laitekin/magpie-agy-pty
 magpie plugin login agy-pty
