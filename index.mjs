@@ -15,6 +15,16 @@ import { PROVIDER, DEFAULT_MODELS } from "./lib/config.mjs"
 
 const API = "http://agy-pty.invalid/v1"
 
+// the provider's picture: Antigravity's logo (the copy magpie ships), as
+// a data URI, which magpie takes without fetching anything
+const ICON = (() => {
+  try {
+    return "data:image/svg+xml;base64," + fs.readFileSync(new URL("./assets/antigravity.svg", import.meta.url)).toString("base64")
+  } catch {
+    return ""
+  }
+})()
+
 let bridge
 const theBridge = () => (bridge ??= new Bridge())
 
@@ -103,6 +113,7 @@ export async function AgyPtyPlugin() {
     },
     auth: {
       provider: PROVIDER,
+      icon: ICON,
       // a run holds an agy process; magpie's queue keeps an account's
       // requests within what the bridge runs at once
       maxConcurrency: 4,
