@@ -139,6 +139,8 @@ caller ──► magpie gateway ──(Anthropic Messages)──► plugin fetch
 | `AGY_PTY_STALL_MS` | 5 min | a turn showing nothing is interrupted |
 | `AGY_PTY_UPSTREAM_FAIL_MS` | 20 s | a turn the API keeps refusing (429/5xx) with nothing said is given up with the API's status, so magpie can rest the account or fall back |
 | `AGY_PTY_KEEP_HOMES_MS` | 7 days | unused conversation homes are removed |
+| `AGY_PTY_SCREEN` | on | stream from agy's screen when the tap can't see the reply (Google accounts) |
+| `AGY_PTY_NO_TAP` | off | `1` turns the tap's words off, to try the screen with an API key |
 | `AGY_PTY_DEBUG` | off | `1` logs to magpie's log and `<home>/../bridge.log` |
 
 - **Accounts**: each account's runs are apart (keyed by key, base URL and
@@ -164,9 +166,13 @@ caller ──► magpie gateway ──(Anthropic Messages)──► plugin fetch
 - Thinking is streamed only when the request asks for thinking blocks. A
   high-effort model can think for a long time before its first word. The
   stream is opened after 8 s and kept alive by pings.
-- A Google account's replies come a step at a time, from the transcript, not
-  token by token. agy talks to Google's own backend directly, and the tap
-  sees only a Gemini API base URL.
+- A Google account's replies stream from agy's screen (`lib/screen.mjs`),
+  since agy talks to Google's own backend and the tap can't see it. Prose,
+  lists, **bold**, *italic* and `inline code` are told as agy draws them.
+  A heading, code block or table stops the screen for that step, and the
+  rest comes from the transcript once agy writes the step. What was told is
+  never taken back, and the finished text is the model's as written.
+  `AGY_PTY_SCREEN=0` turns this off (a step at a time, from the transcript).
 - A Google account's first-run terms screen is passed by the run itself,
   with the box that shares Interactions data with Google unticked.
 
